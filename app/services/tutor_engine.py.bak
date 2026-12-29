@@ -1,0 +1,104 @@
+﻿import os
+import time
+from functools import lru_cache
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from mermaid_utils import sanitize_mermaid_blocks_in_markdown
+
+load_dotenv(override=True)
+
+_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+_CLIENT = genai.Client(api_key=_API_KEY) if _API_KEY else None
+
+
+@lru_cache(maxsize=128)
+def _cached_generate(grade: str, subject: str, chapter: str, mode: str, question: str) -> str:
+    prompt = f"""
+You are a concise AI Tutor for Class {grade} {subject} (Chapter: {chapter}).
+Mode: {mode}
+Question: {question}
+
+Reply briefly in this exact format:
+1. **Direct Answer:** 2-3 crisp lines.
+2. **Key Points:** 3 short bullets.
+3. **Visual Diagram (only if helpful):** Valid ```mermaid``` `graph TD` with ALL node labels ("...") and edge labels |"..."| in double quotes.
+4. **Quick Check:** 1 short MCQ with answer at the bottom.
+"""
+    t0 = time.perf_counter()
+    resp = _CLIENT.models.generate_content(
+        model=_MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=600,
+            temperature=0.3,
+        ),
+    )
+    elapsed = time.perf_counter() - t0
+    print(f"[TIMING] {_MODEL_NAME} responded in {elapsed:.2f}s")
+    text = resp.text or "No response text returned by Gemini."
+    return sanitize_mermaid_blocks_in_markdown(text)
+
+
+def generate_tutor_response(grade: str, subject: str, chapter: str, mode: str, question: str, language: str = "English", **kwargs) -> str:
+    if not _CLIENT:
+        return (
+            "**[Demo Mode - Add GEMINI_API_KEY in .env for live AI]**\n\n"
+            f"Showing concise template for **Class {grade} - {subject} - {chapter}**:\n\n"
+            "```mermaid\ngraph TD\n"
+            '  A["Cell (+ / -)"] -->|"Current (A)"| B["Switch (Closed)"]\n'
+            '  B --> C["Bulb Glows"]\n'
+            "```"
+        )
+    try:
+        return _cached_generate(grade, subject, chapter, mode, question.strip())
+    except Exception as e:
+        return f"**Gemini API Error ({_MODEL_NAME}):** {type(e).__name__}: {e}"
+
+
+def synthesize_voice_bytes(text: str, language: str = "en") -> bytes:
+    """Convert tutor text to MP3 bytes (audio/mpeg) using gTTS."""
+    import io
+    import re
+    from gtts import gTTS
+
+    # Strip Mermaid code blocks and markdown symbols so voice reads cleanly
+    clean = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    clean = re.sub(r"[*_#>`]+", "", clean).strip()
+    if not clean:
+        clean = "Here is your answer."
+
+    lang_code = (language or "en").strip().lower()[:2]
+    buf = io.BytesIO()
+    gTTS(text=clean[:2000], lang=lang_code).write_to_fp(buf)
+    buf.seek(0)
+    return buf.read()
+
+
+def retrieve_ncert_context(
+    grade: str,
+    subject: str,
+    chapter: str,
+    question: str,
+    top_k: int = 3,
+) -> str:
+    """Fetch grounded NCERT context chunks from PostgreSQL (pgvector) if available."""
+    db_url = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/pla_db")
+    try:
+        import psycopg2
+        with psycopg2.connect(db_url, connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                # Try ncert_chunks first, then curriculum_chunks (whichever exists in pla_db)
+                cur.execute(
+                    """
+                    SELECT content FROM ncert_chunks
+                    WHERE grade = %s AND subject ILIKE %s AND chapter ILIKE %s
+                    LIMIT %s
+                    """,
+                    (str(grade), subject, chapter, top_k),
+                )
+                rows = cur.fetchall()
+                return "\n\n".join(r[0] for r in rows if r and r[0])
+    except Exception:
+        return ""

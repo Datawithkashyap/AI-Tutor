@@ -1,0 +1,63 @@
+{
+  "passed": 3,
+  "total": 3,
+  "results": [
+    {
+      "id": "c10_math_fta_140",
+      "grade": "10",
+      "subject": "Mathematics",
+      "chapter": "01 Unit 1Real Numbers",
+      "language": "English",
+      "question": "Explain the Fundamental Theorem of Arithmetic and include a Mermaid flowchart showing a factor tree for 140.",
+      "must_contain_all": [
+        "prime",
+        "order",
+        "140",
+        "5",
+        "7"
+      ],
+      "require_mermaid": true,
+      "pass": true,
+      "missing": [],
+      "mermaid": "ok",
+      "source_badge": "NCERT Textbook",
+      "latency_s": 6.38
+    },
+    {
+      "id": "c10_sci_ohm",
+      "grade": "10",
+      "subject": "Science",
+      "chapter": "Electricity",
+      "language": "Hinglish",
+      "question": "Ohm's Law ko simple Hinglish mein formula ke saath samjhao.",
+      "must_contain_all": [
+        "V",
+        "I",
+        "R"
+      ],
+      "require_mermaid": false,
+      "pass": true,
+      "missing": [],
+      "mermaid": "not required",
+      "source_badge": "NCERT Textbook",
+      "latency_s": 5.59
+    },
+    {
+      "id": "c9_math_pythagoras_hi",
+      "grade": "9",
+      "subject": "Mathematics",
+      "chapter": "Triangles",
+      "language": "Hindi",
+      "question": "समकोण त्रिभुज के लिए पाइथागोरस प्रमेय बताइए।",
+      "must_contain_all": [
+        "कर्ण"
+      ],
+      "require_mermaid": false,
+      "pass": true,
+      "missing": [],
+      "mermaid": "not required",
+      "source_badge": "NCERT Textbook",
+      "latency_s": 3.95
+    }
+  ]
+}

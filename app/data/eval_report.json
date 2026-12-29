@@ -1,0 +1,36 @@
+{
+  "average_keyword_pct": 83.3,
+  "average_correctness_5": 5.0,
+  "details": [
+    {
+      "case": 1,
+      "grade": "10",
+      "subject": "Science",
+      "chapter": "Life Processes (Photosynthesis)",
+      "keyword_coverage_pct": 50.0,
+      "correctness_0_to_5": 5,
+      "groundedness_0_to_5": 5,
+      "judge_note": "The AI tutor provided the correct balanced chemical equation, accurately stated where the light reaction occurs (thylakoid membranes/grana), and included appropriate educational context and a self-check question."
+    },
+    {
+      "case": 2,
+      "grade": "12",
+      "subject": "Physics",
+      "chapter": "Electrostatics",
+      "keyword_coverage_pct": 100.0,
+      "correctness_0_to_5": 5,
+      "groundedness_0_to_5": 5,
+      "judge_note": "The AI Tutor accurately states Gauss's Law and its formula, fully matching the reference answer while also providing correct supplementary explanations and a relevant conceptual check."
+    },
+    {
+      "case": 3,
+      "grade": "9",
+      "subject": "Maths",
+      "chapter": "Polynomials",
+      "keyword_coverage_pct": 100.0,
+      "correctness_0_to_5": 5,
+      "groundedness_0_to_5": 5,
+      "judge_note": "The AI tutor accurately explains the Remainder Theorem in Hindi/Hinglish, matching the mathematical definition in the reference answer. Since the retrieved context was empty, the standard mathematical definition is correctly used without contradicting anything."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "10": {
+    "Science": {
+      "Life Processes (Photosynthesis)": {
+        "formulas": [
+          "6CO₂ + 12H₂O --(Sunlight, Chlorophyll)--> C₆H₁₂O₆ + 6O₂ + 6H₂O",
+          "Light Reaction occurs in Grana (Thylakoids) -> produces ATP & NADPH",
+          "Dark Reaction (Calvin Cycle) occurs in Stroma -> fixes CO₂ into Glucose"
+        ],
+        "pyq_templates": [
+          "Q (3 Marks): State the events that occur during photosynthesis in sequential order.",
+          "Q (2 Marks): Why do desert plants take up CO₂ at night and perform photosynthesis during the day?",
+          "Q (5 Marks): Draw a labelled cross-section of a leaf and explain the role of stomata and guard cells."
+        ],
+        "mindmap": "graph TD;\n  P[Photosynthesis] --> L[Light Reaction - Grana];\n  P --> D[Dark Reaction - Stroma];\n  L --> L1[Splits H2O -> O2];\n  L --> L2[Forms ATP & NADPH];\n  D --> D1[Fixes CO2 -> Glucose];"
+      }
+    }
+  },
+  "12": {
+    "Physics": {
+      "Electrostatics": {
+        "formulas": [
+          "Coulomb's Law: F = (1 / 4πε₀) * (q₁q₂ / r²)",
+          "Electric Field: E = F / q = (1 / 4πε₀) * (q / r²)",
+          "Gauss's Law: Φ = ∮ E · dA = q_enclosed / ε₀"
+        ],
+        "pyq_templates": [
+          "Q (3 Marks): Derive the electric field intensity at an axial point of an electric dipole.",
+          "Q (5 Marks): State Gauss's Law and apply it to find the field due to an infinitely long charged wire."
+        ],
+        "mindmap": "graph TD;\n  ES[Electrostatics] --> C[Coulomb Law];\n  ES --> E[Electric Field & Dipole];\n  ES --> G[Gauss Law & Flux];\n  G --> G1[Line Charge];\n  G --> G2[Plane Sheet];"
+      }
+    }
+  }
+}

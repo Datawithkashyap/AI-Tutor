@@ -1,0 +1,108 @@
+import json
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.responses import Response
+from pydantic import BaseModel
+from dotenv import load_dotenv
+from app.services.tutor_engine import generate_tutor_response, synthesize_voice_bytes
+
+load_dotenv()
+app = FastAPI(title="K-12 AI Tutor API", version="2.0")
+CURRICULUM = json.loads(Path("app/data/curriculum.json").read_text(encoding="utf-8"))
+REVISION_PATH = Path("app/data/revision/resources.json")
+
+class AskRequest(BaseModel):
+    grade: str
+    subject: str
+    chapter: str
+    mode: str = "Concise Notes + Diagram"
+    language: str = "English"
+    question: str
+
+class VoiceRequest(BaseModel):
+    text: str
+    language: str = "English"
+
+@app.get("/api/v1/curriculum")
+def get_curriculum():
+    return CURRICULUM
+
+@app.get("/api/v1/revision/{grade}/{subject}/{chapter}")
+def get_revision(grade: str, subject: str, chapter: str):
+    data = json.loads(REVISION_PATH.read_text(encoding="utf-8")) if REVISION_PATH.exists() else {}
+    return data.get(grade, {}).get(subject, {}).get(chapter, {
+        "formulas": ["No cheat sheet added yet for this chapter."],
+        "pyq_templates": ["Add board questions in app/data/revision/resources.json."],
+        "mindmap": "graph TD;\n  A[Chapter]-->B[Key Concepts];\n  A-->C[Practice PYQs];"
+    })
+
+@app.post("/api/v1/tutor/ask")
+def ask_tutor(req: AskRequest):
+    answer = generate_tutor_response(req.grade, req.subject, req.chapter, req.mode, req.language, req.question)
+    return {"answer": answer}
+
+@app.post("/api/v1/tutor/voice")
+def get_voice(req: VoiceRequest):
+    audio = synthesize_voice_bytes(req.text, req.language)
+    return Response(content=audio, media_type="audio/mpeg")
+
+# --- Enhanced Tutor V3 Endpoints ---
+from fastapi import UploadFile, File, Form
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel as _EnhModel
+from app.services.enhanced_tutor import answer_enhanced, stream_enhanced, solve_image_doubt, record_attempt, get_due_reviews
+
+class EnhancedRequest(_EnhModel):
+    grade: str
+    subject: str
+    chapter: str
+    question: str
+    language: str = "English"
+    mode: str = "Concise Notes + Diagram"
+    hint_level: int = 0
+    use_web: bool = False
+
+class AttemptRequest(_EnhModel):
+    student_id: str = "default_student"
+    grade: str
+    subject: str
+    chapter: str
+    question: str
+    is_correct: bool
+    misconception: str = ""
+
+@app.post("/api/v1/tutor/enhanced")
+def tutor_enhanced(req: EnhancedRequest):
+    return answer_enhanced(**req.model_dump())
+
+@app.post("/api/v1/tutor/stream")
+def tutor_stream(req: EnhancedRequest):
+    return StreamingResponse(
+        stream_enhanced(req.grade, req.subject, req.chapter, req.question, req.language, req.mode, req.hint_level),
+        media_type="text/plain",
+    )
+
+@app.post("/api/v1/tutor/image")
+async def tutor_image(
+    file: UploadFile = File(...),
+    question: str = Form("Solve this step by step."),
+    grade: str = Form("10"),
+    subject: str = Form("Mathematics"),
+    language: str = Form("English"),
+):
+    data = await file.read()
+    return solve_image_doubt(data, file.content_type or "image/png", question, grade, subject, language)
+
+@app.post("/api/v1/mastery/record")
+def mastery_record(req: AttemptRequest):
+    return record_attempt(**req.model_dump())
+
+@app.get("/api/v1/mastery/{student_id}")
+def mastery_due(student_id: str):
+    return {"reviews": get_due_reviews(student_id)}
+
+from app.services.db_init import init_k12_tables
+
+@app.on_event("startup")
+def _startup_init_db():
+    init_k12_tables()

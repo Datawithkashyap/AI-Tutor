@@ -1,0 +1,29 @@
+[
+  {
+    "grade": "10",
+    "subject": "Science",
+    "chapter": "Life Processes (Photosynthesis)",
+    "language": "English",
+    "question": "Write the balanced chemical equation for photosynthesis and state where light reaction occurs.",
+    "reference_answer": "6CO2 + 12H2O -> C6H12O6 + 6O2 + 6H2O in presence of sunlight and chlorophyll. The light reaction occurs in the grana (thylakoids) of chloroplasts.",
+    "must_include": ["6CO2", "C6H12O6", "chlorophyll", "grana"]
+  },
+  {
+    "grade": "12",
+    "subject": "Physics",
+    "chapter": "Electrostatics",
+    "language": "English",
+    "question": "State Gauss's Law in electrostatics and its formula.",
+    "reference_answer": "Total electric flux through a closed surface is equal to 1/epsilon_0 times the net charge enclosed by the surface: Phi = q_enclosed / epsilon_0.",
+    "must_include": ["closed surface", "flux", "enclosed", "epsilon"]
+  },
+  {
+    "grade": "9",
+    "subject": "Maths",
+    "chapter": "Polynomials",
+    "language": "Hinglish",
+    "question": "Remainder Theorem kya hota hai?",
+    "reference_answer": "If a polynomial p(x) is divided by (x - a), the remainder is p(a).",
+    "must_include": ["p(a)", "remainder", "x - a"]
+  }
+]

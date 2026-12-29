@@ -12,7 +12,10 @@ from app.services.db_init import init_k12_tables
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_k12_tables()
+    try:
+        init_k12_tables()
+    except Exception as db_exc:
+        print(f"WARNING: Database unavailable at startup, continuing without DB: {db_exc}")
     yield
 
 app = FastAPI(title="K-12 AI Tutor API", version="2.0", lifespan=lifespan)

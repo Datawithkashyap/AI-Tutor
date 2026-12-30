@@ -35,7 +35,12 @@ def render_file_uploader(key_prefix: str, label: str = "Upload notes or workshee
 
 import streamlit.components.v1 as components
 
-API_URL = "http://127.0.0.1:8015/api/v1"
+import os
+API_URL = (
+    st.secrets.get("API_URL")
+    if hasattr(st, "secrets") and "API_URL" in st.secrets
+    else os.getenv("API_URL", "http://127.0.0.1:8015")
+).rstrip("/")
 st.set_page_config(page_title="Class 6–12 AI Tutor", page_icon="🎓", layout="wide")
 
 def render_mermaid(code: str, height: int = 280):

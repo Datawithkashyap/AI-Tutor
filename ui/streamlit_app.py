@@ -53,21 +53,21 @@ except Exception:
     st.stop()
 
 with st.sidebar:
-    st.header("📚 Study Controls")
+    st.header("?? Study Controls")
     grade = st.selectbox("Class", list(curriculum.keys()), format_func=lambda g: f"Class {g}")
     subjects_data = curriculum.get(grade) if isinstance(curriculum, dict) else None
-if not isinstance(subjects_data, dict) or not subjects_data:
-    st.error(f"Unexpected curriculum format from backend for grade '{grade}': {curriculum}")
-    st.stop()
-subject = st.selectbox("Subject", list(subjects_data.keys()))
-    chapter = st.selectbox("Chapter", curriculum[grade][subject])
+    if not isinstance(subjects_data, dict) or not subjects_data:
+        st.error(f"Unexpected curriculum format from backend for grade '{grade}': {curriculum}")
+        st.stop()
+    subject = st.selectbox("Subject", list(subjects_data.keys()))
+    chapter = st.selectbox("Chapter", subjects_data[subject])
     language = st.radio("Language Mode", ["English", "Hinglish", "Hindi"], horizontal=True)
     mode = st.selectbox("Learning Mode", [
         "Concise Notes + Diagram",
         "Simple Explanation (ELI12)",
         "Step-by-Step Numericals",
         "5-Question Quick Quiz",
-        "1-Minute Exam Revision"
+        "1-Minute Exam Revision",
     ])
     if st.button("Clear Chat"):
         st.session_state.messages = []

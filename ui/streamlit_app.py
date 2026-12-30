@@ -83,7 +83,7 @@ st.caption(f"Chapter: {chapter} | Language: {language} | Mode: {mode}")
 tab_chat, tab_rev = st.tabs(["💬 AI Tutor Chat", "📄 Formula Sheet, Mind Map & PYQs"])
 
 with tab_rev:
-    rev = requests.get(f"{API_URL}/revision/{grade}/{subject}/{chapter}", timeout=10).json()
+    rev = requests.get(f"{API_URL}/api/v1/revision/{grade}/{subject}/{chapter}", timeout=10).json()
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("⚡ High-Yield Formulas & Facts")
@@ -99,7 +99,7 @@ with tab_rev:
                 with st.spinner("Generating custom formulas, Mind Map & PYQs from uploaded file..."):
                     try:
                         rr = requests.post(
-                            f"{API_URL}/tutor/revision/from-text",
+                            f"{API_URL}/api/v1/tutor/api/v1/revision/from-text",
                             json={
                                 "text": rev_file_text,
                                 "grade": "8",
@@ -136,7 +136,7 @@ with tab_chat:
             if msg["role"] == "assistant":
                 if st.button("🔊 Read Aloud", key=f"tts_{i}"):
                     audio_bytes = requests.post(
-                        f"{API_URL}/tutor/voice",
+                        f"{API_URL}/api/v1/tutor/voice",
                         json={"text": msg["content"], "language": language},
                         timeout=120
                     ).content
@@ -146,7 +146,7 @@ with tab_chat:
                     with st.spinner("Rendering animated slides & voiceover..."):
                         try:
                             vr = requests.post(
-                                f"{API_URL}/tutor/video",
+                                f"{API_URL}/api/v1/tutor/video",
                                 json={"question": prev_q, "answer": msg["content"], "language": language},
                                 timeout=120,
                             )
@@ -165,7 +165,7 @@ with tab_chat:
             st.markdown(prompt)
         with st.chat_message("assistant"):
             with st.spinner(f"Preparing {language} answer..."):
-                res = requests.post(f"{API_URL}/tutor/ask", json={
+                res = requests.post(f"{API_URL}/api/v1/tutor/ask", json={
                     "grade": grade, "subject": subject, "chapter": chapter,
                     "mode": mode, "language": language, "question": prompt
                 }, timeout=150)

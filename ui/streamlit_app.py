@@ -55,7 +55,11 @@ except Exception:
 with st.sidebar:
     st.header("📚 Study Controls")
     grade = st.selectbox("Class", list(curriculum.keys()), format_func=lambda g: f"Class {g}")
-    subject = st.selectbox("Subject", list(curriculum[grade].keys()))
+    subjects_data = curriculum.get(grade) if isinstance(curriculum, dict) else None
+if not isinstance(subjects_data, dict) or not subjects_data:
+    st.error(f"Unexpected curriculum format from backend for grade '{grade}': {curriculum}")
+    st.stop()
+subject = st.selectbox("Subject", list(subjects_data.keys()))
     chapter = st.selectbox("Chapter", curriculum[grade][subject])
     language = st.radio("Language Mode", ["English", "Hinglish", "Hindi"], horizontal=True)
     mode = st.selectbox("Learning Mode", [

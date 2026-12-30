@@ -36,20 +36,24 @@ def render_file_uploader(key_prefix: str, label: str = "Upload notes or workshee
 import streamlit.components.v1 as components
 
 import os
-API_URL = (
-    st.secrets.get("API_URL")
-    if hasattr(st, "secrets") and "API_URL" in st.secrets
-    else os.getenv("API_URL", "http://127.0.0.1:8015")
-).rstrip("/")
+_secret_url = None
+try:
+    if hasattr(st, "secrets") and "API_URL" in st.secrets:
+        _secret_url = st.secrets.get("API_URL")
+except Exception:
+    _secret_url = None
+API_URL = (_secret_url or os.getenv("API_URL", "http://127.0.0.1:8015")).rstrip("/")
 st.set_page_config(page_title="Class 6–12 AI Tutor", page_icon="🎓", layout="wide")
 
 def render_mermaid(code: str, height: int = 280):
     render_mermaid_safe(code, height=height)
 
 try:
-    curriculum = requests.get(f"{API_URL}/curriculum", timeout=5).json()
-except Exception:
-    st.error("Backend not running. Start FastAPI on port 8015.")
+    _resp = requests.get(f"{API_URL}/api/v1/curriculum", timeout=10)
+    _resp.raise_for_status()
+    curriculum = _resp.json()
+except Exception as e:
+    st.error(f"Backend error at {API_URL}/api/v1/curriculum: {type(e).__name__}: {e}")
     st.stop()
 
 with st.sidebar:

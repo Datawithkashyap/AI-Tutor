@@ -222,7 +222,11 @@ render_quiz_and_recommendations(
 
 # --- User Instructions Guide (sidebar expander) ---
 try:
+    from ui.user_guide import render_user_guide
+except ModuleNotFoundError:
     from user_guide import render_user_guide
+
+try:
     render_user_guide(in_sidebar=True)
 except Exception as _guide_err:
-    pass
+    st.sidebar.error(f"User Guide error: {_guide_err}")

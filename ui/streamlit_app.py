@@ -218,3 +218,11 @@ render_quiz_and_recommendations(
     chapter=str(locals().get("chapter", "General")),
     language=str(locals().get("language", "English")),
 )
+
+
+# --- User Instructions Guide (sidebar expander) ---
+try:
+    from user_guide import render_user_guide
+    render_user_guide(in_sidebar=True)
+except Exception as _guide_err:
+    pass

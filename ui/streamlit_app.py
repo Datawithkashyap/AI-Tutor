@@ -209,3 +209,12 @@ def show_example_images(question_text: str):
     except Exception:
         pass
 
+
+# --- Quiz, Feedback & Personalized Recommendations ---
+from ui.quiz_and_recs import render_quiz_and_recommendations
+render_quiz_and_recommendations(
+    grade=str(locals().get("grade", "8")),
+    subject=str(locals().get("subject", "Science")),
+    chapter=str(locals().get("chapter", "General")),
+    language=str(locals().get("language", "English")),
+)
